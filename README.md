@@ -1,0 +1,2 @@
+# marketgadget.ru
+магазин
