@@ -1,0 +1,617 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketgadget</title>
+<!-- Roistat Counter Start -->
+<script>
+(function(w, d, s, h, id) {
+    w.roistatProjectId = id; w.roistatHost = h; w.roistatPage = d.location.href; w.roistatReferrer = d.referrer;
+    var p = d.location.protocol == "https:" ? "https://" : "http://";
+    var u = /^.*roistat_visit=[^;]+(.*)?$/.test(d.cookie) ? "/dist/module.js" : "/api/site/1.0/"+id+"/init?referrer="+encodeURIComponent(d.location.href);
+    var js = d.createElement(s); js.charset="UTF-8"; js.async = 1; js.src = p+h+u; var js2 = d.getElementsByTagName(s)[0]; js2.parentNode.insertBefore(js, js2);
+})(window, document, 'script', 'cloud-eu.roistat.com', 'd6aa974215b643824038fa2bb3c39f47');
+</script>
+<!-- Roistat Counter End -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCAwbYDN-Dwbp-mdUseC6SPZikWHSvXMH4",
+  authDomain: "marketgadget-50942.firebaseapp.com",
+  databaseURL: "https://marketgadget-50942-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "marketgadget-50942",
+  storageBucket: "marketgadget-50942.firebasestorage.app",
+  messagingSenderId: "811175854494",
+  appId: "1:811175854494:web:333206359fa8c68ba3568f",
+  measurementId: "G-55P6K4FLS6"
+};
+let fbApp = null, fbDB = null, fbAuth = null, fbBroken = false;
+try {
+  fbApp = firebase.initializeApp(firebaseConfig);
+  fbDB = firebase.database(fbApp);
+  fbAuth = firebase.auth();
+  console.log('Firebase connected');
+} catch(e) { console.log('Firebase init failed:', e); }
+function disableFirebaseChat() {
+  fbBroken = true;
+  try { if (fbDB) { fbDB.ref('chat').off(); } } catch(e) {}
+}
+</script>
+<!-- Yandex.Metrika informer -->
+<a href="https://metrika.yandex.ru/stat/?id=112677400&amp;from=informer" target="_blank" rel="nofollow">
+    <img src="https://metrika-informer.com/informer/112677400/3_1_FFFFFFFF_EFEFEFFF_0_pageviews"
+         style="width:88px; height:31px; border:0;"
+         alt="Яндекс.Метрика"
+         title="Яндекс.Метрика: данные за сегодня (просмотры, визиты и уникальные посетители)"
+        class="ym-advanced-informer" data-cid="112677400" data-lang="ru"/>
+</a>
+<!-- /Yandex.Metrika informer -->
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.webvisor.org/metrika/tag_ww.js', 'ym');
+    ym(112677400, 'init', {webvisor:true, trackHash:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<!-- /Yandex.Metrika counter -->
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f7; color: #1d1d1f; }
+.header { background: #fff; padding: 12px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+.header-left h1 { font-size: 20px; font-weight: 600; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.cart-btn { background: #007aff; color: #fff; border: none; padding: 8px 16px; border-radius: 20px; font-size: 14px; cursor: pointer; position: relative; }
+.cart-btn .badge { background: #ff3b30; color: #fff; border-radius: 50%; padding: 1px 6px; font-size: 11px; position: absolute; top: -4px; right: -4px; display: none; }
+.profile-btn { background: none; border: 1px solid #d2d2d7; border-radius: 20px; padding: 6px 14px; font-size: 14px; cursor: pointer; color: #1d1d1f; }
+.store-cover { width: 100%; height: 260px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+.store-cover img { width: 100%; height: 100%; object-fit: cover; }
+.store-cover .cover-placeholder { color: #fff; font-size: 18px; opacity: .7; }
+.container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+.announcement { background: linear-gradient(135deg, #667eea15, #764ba215); border: 1px solid #667eea30; border-radius: 16px; padding: 16px 20px; margin-bottom: 20px; font-size: 14px; line-height: 1.55; color: #1d1d1f; }
+.announcement.hidden { display: none; }
+.cat-filter { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; flex-wrap: wrap; }
+.cat-filter .cat-pill { background: #fff; border: 1px solid #d2d2d7; padding: 6px 16px; border-radius: 20px; font-size: 14px; cursor: pointer; white-space: nowrap; transition: all .15s; }
+.cat-filter .cat-pill:hover { border-color: #007aff; }
+.cat-filter .cat-pill.active { background: #007aff; color: #fff; border-color: #007aff; }
+.catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; flex-direction: column; transition: transform .15s; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+.card-media { width: 100%; height: 200px; background: #e8e8ed; display: flex; align-items: center; justify-content: center; font-size: 60px; overflow: hidden; position: relative; }
+.card-media img { width: 100%; height: 100%; object-fit: cover; }
+.card-media .play-badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,.6); color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 12px; text-decoration: none; }
+.card-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; }
+.card-body h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.card-body .desc { font-size: 13px; color: #86868b; margin-bottom: 6px; line-height: 1.4; }
+.card-body .chars { font-size: 12px; color: #666; margin-bottom: 8px; line-height: 1.4; }
+.card-body .chars span { background: #f0f0f2; border-radius: 4px; padding: 2px 6px; margin: 1px 2px; display: inline-block; }
+.card-body .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+.card-body .price { font-size: 20px; font-weight: 700; color: #1d1d1f; }
+.card-body .stock { font-size: 12px; color: #34c759; }
+.card-body .stock.low { color: #ff9500; }
+.card-body .stock.out { color: #ff3b30; }
+.card-body .cart-add { background: #007aff; color: #fff; border: none; padding: 8px 18px; border-radius: 10px; font-size: 14px; cursor: pointer; }
+.card-body .cart-add:disabled { opacity: .4; cursor: not-allowed; }
+.digital-badge { position: absolute; top: 12px; left: 12px; background: #667eea; color: #fff; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 4px 8px; line-height: 1; z-index: 2; }
+.delivery-note { font-size: 12px; color: #1d4e8f; background: #eef6ff; border: 1px solid #cfe3ff; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; line-height: 1.4; }
+.key-block { margin-top: 14px; background: #1d1d1f; color: #fff; border-radius: 12px; padding: 14px 16px; text-align: left; }
+.key-block .key-title { font-size: 12px; color: #a1a1a6; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+.key-block .key-value { font-family: 'SFMono-Regular',Consolas,monospace; font-size: 15px; letter-spacing: 1px; color: #34d399; word-break: break-all; }
+.key-block .key-note { font-size: 11px; color: #8e8e93; margin-top: 6px; }
+.ad-block { margin: 0 0 20px; background: linear-gradient(135deg,#667eea 0%,#764ba2 100%); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; color: #fff; box-shadow: 0 4px 16px rgba(102,126,234,.3); }
+.ad-block .ad-title { font-size: 16px; font-weight: 700; }
+.ad-block .ad-desc { font-size: 13px; opacity: .9; line-height: 1.5; max-width: 420px; }
+.ad-block .ad-btn { display: inline-block; background: #fff; color: #764ba2; text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 26px; border-radius: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.cart-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; }
+.cart-overlay.open { display: block; }
+.cart-panel { position: fixed; top: 0; right: -100%; width: 100%; max-width: 420px; height: 100%; background: #fff; z-index: 101; transition: right .3s; display: flex; flex-direction: column; }
+.cart-panel.open { right: 0; }
+.cart-header { padding: 20px; border-bottom: 1px solid #e8e8ed; display: flex; justify-content: space-between; align-items: center; }
+.cart-header h2 { font-size: 18px; }
+.cart-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #86868b; }
+.cart-items { flex: 1; overflow-y: auto; padding: 16px 20px; }
+.cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f2; }
+.cart-item-info { flex: 1; }
+.cart-item-title { font-size: 14px; font-weight: 500; }
+.cart-item-price { font-size: 13px; color: #86868b; }
+.cart-item-qty { display: flex; align-items: center; gap: 8px; }
+.cart-item-qty button { background: #f0f0f2; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+.cart-item-qty span { min-width: 24px; text-align: center; font-size: 14px; }
+.cart-empty { text-align: center; color: #86868b; padding: 40px 0; }
+.cart-footer { padding: 16px 20px 20px; border-top: 1px solid #e8e8ed; }
+.cart-footer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.cart-checkout { width: 100%; background: #007aff; color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 500; cursor: pointer; }
+.checkout-form { display: none; }
+.checkout-form.active { display: block; }
+.cart-items.hidden { display: none; }
+.order-confirmed { display: none; text-align: center; padding: 40px 20px; }
+.order-confirmed.active { display: block; }
+.order-confirmed .icon { font-size: 56px; margin-bottom: 12px; }
+.order-confirmed h2 { margin-bottom: 6px; }
+.cdek-pay-btn { display: inline-block; margin-top: 16px; background: #e4002b; color: #fff; text-decoration: none; padding: 14px 24px; border-radius: 12px; font-size: 16px; font-weight: 500; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1d1d1f; color: #fff; padding: 10px 20px; border-radius: 10px; font-size: 14px; z-index: 200; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.chat-btn { position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; border-radius: 50%; background: #007aff; color: #fff; border: none; font-size: 26px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.2); z-index: 150; display: flex; align-items: center; justify-content: center; }
+.chat-window { position: fixed; bottom: 88px; right: 20px; width: 360px; max-width: calc(100vw - 40px); height: 460px; max-height: calc(100vh - 110px); background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.2); z-index: 151; display: none; flex-direction: column; overflow: hidden; }
+.chat-window.open { display: flex; }
+.chat-header { background: #007aff; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+.chat-header h3 { font-size: 15px; }
+.chat-close { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 12px 16px; background: #f5f5f7; display: flex; flex-direction: column; gap: 8px; }
+.chat-msg { max-width: 82%; padding: 8px 12px; border-radius: 14px; font-size: 14px; line-height: 1.35; word-wrap: break-word; }
+.chat-msg.bot { background: #fff; color: #1d1d1f; align-self: flex-start; border-bottom-left-radius: 4px; }
+.chat-msg.user { background: #007aff; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-msg .time { display: block; font-size: 10px; opacity: .65; margin-top: 2px; }
+.chat-input-row { display: flex; border-top: 1px solid #e8e8ed; padding: 8px 10px; gap: 6px; background: #fff; }
+.chat-input-row input { flex: 1; border: 1px solid #d2d2d7; border-radius: 20px; padding: 8px 14px; font-size: 14px; outline: none; }
+.chat-send { background: #007aff; color: #fff; border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+.chat-links { display: flex; gap: 8px; padding: 10px; background: #fff; border-top: 1px solid #e8e8ed; }
+.chat-link { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; color: #fff; }
+.chat-link.max { background: linear-gradient(135deg,#667eea,#764ba2); }
+.chat-link.tg { background: linear-gradient(135deg,#29b6f6,#0288d1); }
+.chat-max:hover { opacity: .92; }
+.profile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; }
+.profile-overlay.open { display: block; }
+.profile-panel { position: fixed; top: 0; right: -100%; width: 100%; max-width: 420px; height: 100%; background: #fff; z-index: 101; transition: right .3s; display: flex; flex-direction: column; }
+.profile-panel.open { right: 0; }
+.profile-scroll { flex: 1; overflow-y: auto; padding: 20px; }
+.profile-scroll h2 { font-size: 20px; margin-bottom: 16px; }
+.profile-scroll h3 { font-size: 16px; margin: 16px 0 10px; }
+.profile-scroll input { width: 100%; padding: 10px 12px; border: 1px solid #d2d2d7; border-radius: 8px; font-size: 15px; margin-bottom: 10px; box-sizing: border-box; }
+.profile-scroll .profile-btn { width: 100%; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; border: none; background: #007aff; color: #fff; margin-top: 6px; }
+.profile-scroll .profile-btn.outline { background: none; border: 1px solid #d2d2d7; color: #1d1d1f; }
+.profile-scroll .orders-list { max-height: 300px; overflow-y: auto; }
+.profile-scroll .order-item { background: #f5f5f7; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; font-size: 13px; }
+.profile-scroll .order-item .order-num { font-weight: 600; }
+.profile-scroll .order-item .order-date { color: #86868b; font-size: 12px; }
+.profile-scroll .welcome-text { color: #86868b; margin-bottom: 16px; }
+@media (max-width: 480px) {
+  .catalog { grid-template-columns: 1fr; }
+  .container { padding: 12px; }
+  .cart-panel, .profile-panel { max-width: 100%; }
+  .store-cover { height: 180px; }
+  .card-media { height: 160px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left"><h1 id="shopTitle">Marketgadget</h1></div>
+  <div class="header-right">
+    <button class="profile-btn" id="profileBtn" onclick="openProfile()">&#128100; Войти</button>
+    <button class="cart-btn" onclick="openCart()">Корзина <span class="badge" id="cartBadge">0</span></button>
+  </div>
+</div>
+
+<div class="store-cover" id="storeCover">
+  <div class="cover-placeholder" id="coverPlaceholder">Marketgadget</div>
+  <img id="coverImage" style="display:none" alt="">
+</div>
+
+<div class="container">
+  <div class="ad-block">
+    <div class="ad-title">Хотите принимать оплату онлайн?</div>
+    <div class="ad-desc">Принимайте платежи от покупателей и получайте деньги за секунды — настройте оплату за пару кликов.</div>
+    <a class="ad-btn" href="https://connect.prodamus.ru/?ref=VOYDGER&c=TY8" target="_blank" rel="noopener sponsored">Подключить оплату &rarr;</a>
+  </div>
+  <div id="announcement" class="announcement hidden"></div>
+  <div id="customText" class="announcement hidden"></div>
+  <div class="cat-filter" id="catFilter"></div>
+  <div class="catalog" id="catalog"></div>
+  <div class="container" id="showcaseSection"></div>
+</div>
+
+<!-- Cart -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header"><h2>Корзина</h2><button class="cart-close" onclick="closeCart()">&times;</button></div>
+  <div class="cart-items" id="cartItems"><div class="cart-empty">Корзина пуста</div></div>
+  <div class="checkout-form" id="checkoutForm">
+    <button class="profile-btn outline" style="width:100%;margin-bottom:10px" onclick="showCartItems()">&#8592; Назад</button>
+    <div><label style="font-size:13px;color:#86868b">ФИО</label><input type="text" id="coName" placeholder="Иванов Иван" style="width:100%;padding:10px;border:1px solid #d2d2d7;border-radius:8px;font-size:15px;margin-bottom:10px;box-sizing:border-box"></div>
+    <div><label style="font-size:13px;color:#86868b">Email</label><input type="email" id="coEmail" placeholder="ivan@example.com" style="width:100%;padding:10px;border:1px solid #d2d2d7;border-radius:8px;font-size:15px;margin-bottom:10px;box-sizing:border-box"></div>
+    <div><label style="font-size:13px;color:#86868b">Телефон</label><input type="tel" id="coPhone" placeholder="+7 999 123-45-67" style="width:100%;padding:10px;border:1px solid #d2d2d7;border-radius:8px;font-size:15px;margin-bottom:10px;box-sizing:border-box"></div>
+    <div><label style="font-size:13px;color:#86868b">Адрес</label><textarea id="coAddress" placeholder="Город, улица, дом" style="width:100%;padding:10px;border:1px solid #d2d2d7;border-radius:8px;font-size:15px;margin-bottom:10px;box-sizing:border-box;min-height:50px;font-family:inherit"></textarea></div>
+    <div><label style="font-size:13px;color:#86868b">Комментарий</label><textarea id="coComment" placeholder="Необязательно" style="width:100%;padding:10px;border:1px solid #d2d2d7;border-radius:8px;font-size:15px;margin-bottom:10px;box-sizing:border-box;min-height:50px;font-family:inherit"></textarea></div>
+    <div style="background:#eef6ff;border:1px solid #cfe3ff;border-radius:8px;padding:10px;font-size:13px;color:#1d4e8f;margin-bottom:12px">Оплата через «Надёжную сделку» СДЭК</div>
+    <button style="width:100%;background:#34c759;color:#fff;border:none;padding:14px;border-radius:12px;font-size:16px;cursor:pointer" onclick="submitOrder()">Оплатить через СДЭК</button>
+  </div>
+  <div class="cart-footer" id="cartFooter">
+    <div class="cart-footer-top"><span>Итого</span><span id="cartTotal">0 &#8381;</span></div>
+    <button style="width:100%;background:none;border:1px solid #ff3b30;color:#ff3b30;border-radius:12px;padding:10px;font-size:14px;cursor:pointer;margin-bottom:8px" onclick="clearCart()">Очистить корзину</button>
+    <button class="cart-checkout" onclick="showCheckoutForm()">Оформить заказ</button>
+  </div>
+</div>
+
+<div class="order-confirmed" id="orderConfirmed">
+  <div class="icon">&#10003;</div>
+  <h2>Заказ оформлен!</h2>
+  <p id="orderMsg">Оплатите товар по ссылке ниже.</p>
+  <p style="margin:8px 0;font-size:13px;color:#86868b" id="orderId"></p>
+  <div id="orderKeys"></div>
+  <a class="cdek-pay-btn" id="cdekPayLink" href="#" target="_blank" rel="noopener">Перейти к оплате через СДЭК</a>
+</div>
+
+<!-- Chat -->
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header"><h3>Marketgadget — чат</h3><button class="chat-close" onclick="toggleChat()">&times;</button></div>
+  <div class="chat-messages" id="chatMessages"><div class="chat-msg bot">Здравствуйте! Чем помочь?<span class="time">только что</span></div></div>
+  <div class="chat-input-row"><input type="text" id="chatInput" placeholder="Напишите..." onkeydown="if(event.key==='Enter') sendChat()"><button class="chat-send" onclick="sendChat()">&#10148;</button></div>
+  <div class="chat-links">
+    <a class="chat-link tg" href="https://t.me/+xtHRz1HFjV8yMjQy" target="_blank" rel="noopener">&#128172; Telegram</a>
+    <a class="chat-link max" href="https://max.ru/join/auqAQHh2cDEtCZebIXZ5ZYMax_t-UuNTQTd5XK5XhK8" target="_blank" rel="noopener">&#128172; MAX</a>
+  </div>
+</div>
+<button class="chat-btn" onclick="toggleChat()">&#128172;</button>
+
+<!-- Profile -->
+<div class="profile-overlay" id="profileOverlay" onclick="closeProfile()"></div>
+<div class="profile-panel" id="profilePanel">
+  <div class="cart-header"><h2>Личный кабинет</h2><button class="cart-close" onclick="closeProfile()">&times;</button></div>
+  <div class="profile-scroll" id="profileContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'mgData';
+let store = { shopName:'Marketgadget', announcement:'', customText:'', coverUrl:'', sdekUrl:'https://my.cdek.ru/m/lkfl/friend/REF-0M92GUWU', categories:['Одежда','Аксессуары','Для дома','Цифровые'], products:[{id:1,emoji:'files/tshirt.jpg',name:'Футболка классическая',price:1900,stock:10,desc:'Удобная хлопковая футболка',chars:'Цвет: белый\nСостав: 100% хлопок',video:'',category:'Одежда'},{id:2,emoji:'files/cap.jpg',name:'Кепка с логотипом',price:1200,stock:5,desc:'Стильная кепка',chars:'Цвет: красный\nРазмер: регулируемый',video:'',category:'Одежда'},{id:3,emoji:'files/mug.jpg',name:'Кружка керамическая',price:800,stock:15,desc:'Керамическая кружка 300 мл',chars:'Объём: 300 мл\nМатериал: керамика',video:'',category:'Для дома'},{id:4,emoji:'files/backpack.jpg',name:'Рюкзак городской',price:3500,stock:3,desc:'Рюкзак 25л',chars:'Объём: 25 л\nЦвет: чёрный',video:'',category:'Аксессуары'},{id:5,emoji:'files/headphones.jpg',name:'Беспроводные наушники',price:2900,stock:8,desc:'Bluetooth 5.3, до 30 ч работы',chars:'Цвет: чёрный\nВерсия: BT 5.3',video:'',category:'Аксессуары'},{id:6,emoji:'files/mouse.jpg',name:'Мышь оптическая',price:790,stock:20,desc:'Эргономичная мышь для работы',chars:'Разрешение: 1200 DPI\nИнтерфейс: USB',video:'',category:'Аксессуары'},{id:7,emoji:'files/case.jpg',name:'Чехол для телефона',price:450,stock:15,desc:'Силиконовый чехол',chars:'Материал: силикон\nСовместимость: универсал',video:'',category:'Аксессуары'},{id:8,emoji:'files/thermos.jpg',name:'Термокружка',price:1600,stock:6,desc:'Сохраняет тепло до 6 часов',chars:'Объём: 450 мл\nМатериал: сталь',video:'',category:'Для дома'},{id:9,emoji:'files/license.jpg',name:'Лицензионный ключ «Антивирус Pro»',price:1499,stock:999,desc:'Цифровой товар — ключ выдаётся сразу после оплаты',chars:'Тип: цифровой\nКлюч: ANTI-2026-X7K9-MQ2P',video:'',category:'Цифровые',type:'digital',key:'ANTI-2026-X7K9-MQ2P'}]};
+let cart = {};
+let currentUser = null;
+let currentCategory = 'all';
+
+function loadStore() {
+  try { const d = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (d) { store = { ...store, ...d }; if (!Array.isArray(d.products)) store.products = d.products || store.products; } } catch(e) {}
+  applyStore();
+}
+function saveStore() { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
+
+function applyStore() {
+  document.title = store.shopName;
+  document.getElementById('shopTitle').textContent = store.shopName;
+  const ann = document.getElementById('announcement');
+  if (store.announcement) { ann.textContent = store.announcement; ann.classList.remove('hidden'); } else { ann.classList.add('hidden'); }
+  const ct = document.getElementById('customText');
+  if (store.customText) { ct.innerHTML = store.customText.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); ct.classList.remove('hidden'); } else { ct.classList.add('hidden'); }
+  const coverImg = document.getElementById('coverImage');
+  const coverPh = document.getElementById('coverPlaceholder');
+  if (store.coverUrl) { coverImg.src = store.coverUrl; coverImg.style.display = 'block'; coverPh.style.display = 'none'; } else { coverImg.style.display = 'none'; coverPh.style.display = 'flex'; }
+  renderCategories();
+  renderCatalog();
+  renderShowcase();
+}
+
+function renderCategories() {
+  const el = document.getElementById('catFilter');
+  const cats = store.categories || [];
+  let html = '<div class="cat-pill' + (currentCategory === 'all' ? ' active' : '') + '" onclick="setCategory(\'all\')">Все</div>';
+  cats.forEach(c => { html += '<div class="cat-pill' + (c === currentCategory ? ' active' : '') + '" onclick="setCategory(\'' + escapeHtml(c) + '\')">' + escapeHtml(c) + '</div>'; });
+  el.innerHTML = html;
+}
+function setCategory(cat) { currentCategory = cat; renderCategories(); renderCatalog(); }
+
+function renderCatalog() {
+  const el = document.getElementById('catalog');
+  let filtered = store.products;
+  if (currentCategory !== 'all') filtered = filtered.filter(p => p.category === currentCategory);
+  if (!filtered.length) { el.innerHTML = '<div style="text-align:center;color:#86868b;padding:40px">Товаров пока нет</div>'; return; }
+  el.innerHTML = filtered.map(p => {
+    const inCart = cart[p.id] || 0;
+    const isImage = p.emoji && (/^(https?:\/\/|data:)/i.test(p.emoji) || /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(p.emoji));
+    const isDigital = p.type === 'digital';
+    const stockClass = p.stock <= 0 ? 'out' : p.stock <= 3 ? 'low' : '';
+    const stockText = p.stock <= 0 ? 'Нет в наличии' : p.stock <= 3 ? 'Осталось ' + p.stock : 'В наличии: ' + p.stock;
+    const chars = p.chars ? p.chars.split('\n').filter(Boolean).map(c => '<span>' + escapeHtml(c) + '</span>').join(' ') : '';
+    return '<div class="card"><a href="https://connect.prodamus.ru/?ref=VOYDGER&c=TY8" target="_blank" rel="noopener sponsored" style="text-decoration:none;color:inherit;display:block"><div class="card-media">' + (isImage ? '<img src="' + p.emoji + '" alt="' + escapeHtml(p.name) + '">' : p.emoji) + (isDigital ? '<span class="digital-badge">Цифровой</span>' : '') + (p.video ? '<span class="play-badge">▶ Видео</span>' : '') + '</div></a><div class="card-body">' + (isDigital ? '<div class="delivery-note">Цифровой товар — ключ будет выдан в подтверждении заказа</div>' : '') + '<h3>' + escapeHtml(p.name) + '</h3>' + (p.desc ? '<div class="desc">' + escapeHtml(p.desc) + '</div>' : '') + (chars ? '<div class="chars">' + chars + '</div>' : '') + '<div class="price-row"><div><div class="price">' + formatPrice(p.price) + '</div><div class="stock ' + stockClass + '">' + stockText + '</div></div><button class="cart-add" onclick="addToCart(' + p.id + ')" ' + (p.stock <= 0 ? 'disabled' : '') + '>' + (inCart > 0 ? '+ ещё' : 'В корзину') + '</button></div></div></div>';
+  }).join('');
+}
+
+// --- Digital showcase (бесплатные цифровые товары) ---
+let digitalProducts = [
+  {id:'MG-DIG-001', emoji:'files/keyboard.jpg', name:'Клавиатура', desc:'Бюджетная мембранная клавиатура — схема подключения и обзор', file:'keyboard-scheme.png'},
+  {id:'MG-DIG-002', emoji:'files/calculator.jpg', name:'Калькулятор', desc:'Обзор недорогого калькулятора + инструкция', file:'calculator-guide.pdf'},
+  {id:'MG-DIG-003', emoji:'files/patent.jpg', name:'Патент на изобретение', desc:'Пример оформления патента на изобретение (PDF)', file:'patent-example.pdf'},
+  {id:'MG-DIG-004', emoji:'files/license.jpg', name:'Лицензия на ПО', desc:'Пример лицензионного соглашения на программное обеспечение', file:'license-example.pdf'}
+];
+function renderShowcase() {
+  const el = document.getElementById('showcaseSection');
+  if (!el) return;
+  const prodamusUrl = 'https://connect.prodamus.ru/?ref=VOYDGER&c=TY8';
+  // Бесплатные цифровые файлы — уникальны для витрины (не дублируют каталог)
+  const freeHtml = digitalProducts.map(p => {
+    const isImage = p.emoji && (/^(https?:\/\/|data:)/i.test(p.emoji) || /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(p.emoji));
+    return '<div class="card" style="border:1px solid #667eea30;background:linear-gradient(135deg,#667eea08,#764ba208)"><a href="' + prodamusUrl + '" target="_blank" rel="noopener sponsored" style="text-decoration:none;color:inherit;display:block"><div class="card-media">' + (isImage ? '<img src="' + p.emoji + '" alt="' + escapeHtml(p.name) + '">' : p.emoji) + '<span class="digital-badge">Бесплатно</span></div></a><div class="card-body"><h3>' + escapeHtml(p.name) + '</h3>' + (p.desc ? '<div class="desc">' + escapeHtml(p.desc) + '</div>' : '') + '<div class="price-row"><div><div class="price">Бесплатно</div></div><button class="cart-add" onclick="downloadDigital(\'' + p.id + '\')">⬇️ Скачать</button></div></div></div>';
+  }).join('');
+  el.innerHTML =
+    '<div style="margin:28px 0 12px;font-size:20px;font-weight:700;color:#1d1d1f">Витрина</div>' +
+    '<div style="font-size:14px;font-weight:600;color:#667eea;margin-bottom:8px">Бесплатные цифровые файлы</div>' +
+    '<div class="catalog">' + freeHtml + '</div>';
+}
+function downloadDigital(id) {
+  const p = digitalProducts.find(x => x.id === id);
+  if (!p) { showToast('Файл не найден'); return; }
+  const a = document.createElement('a');
+  a.href = 'files/' + p.file;
+  a.download = p.file;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast('⬇️ Скачивание: ' + p.name);
+}
+
+function formatPrice(v) { return Number(v).toLocaleString('ru-RU') + ' &#8381;'; }
+function escapeHtml(s) { if (!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function addToCart(id) {
+  const p = store.products.find(x => x.id === id);
+  if (!p || p.stock <= 0) return;
+  const inCart = cart[id] || 0;
+  if (inCart >= p.stock) { showToast('Нет больше на складе'); return; }
+  cart[id] = (cart[id] || 0) + 1;
+  updateCart();
+  showToast('&#10003; ' + p.name + ' добавлен');
+}
+function removeFromCart(id) { if (cart[id]) cart[id]--; if (cart[id] <= 0) delete cart[id]; updateCart(); }
+function clearCart() { if (!Object.keys(cart).length) return; if (!confirm('Очистить корзину?')) return; cart = {}; updateCart(); showToast('Корзина очищена'); }
+
+function updateCart() {
+  const count = Object.values(cart).reduce((a,b)=>a+b,0);
+  const total = Object.keys(cart).reduce((s,id) => { const p = store.products.find(x => x.id === +id); return s + (p ? p.price * cart[id] : 0); }, 0);
+  document.getElementById('cartTotal').innerHTML = formatPrice(total);
+  const badge = document.getElementById('cartBadge');
+  if (count > 0) { badge.textContent = count; badge.style.display = 'inline'; } else { badge.style.display = 'none'; }
+  renderCartItems();
+  saveCart();
+}
+
+function renderCartItems() {
+  const el = document.getElementById('cartItems');
+  const ids = Object.keys(cart);
+  if (!ids.length) { el.innerHTML = '<div class="cart-empty">Корзина пуста</div>'; return; }
+  el.innerHTML = ids.map(id => {
+    const p = store.products.find(x => x.id === +id);
+    if (!p) return '';
+    const q = cart[id];
+    const isImage = p.emoji && (/^(https?:\/\/|data:)/i.test(p.emoji) || /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(p.emoji));
+    const thumb = isImage ? '<img src="' + p.emoji + '" style="width:32px;height:32px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:6px">' : p.emoji;
+    return '<div class="cart-item"><div class="cart-item-info"><div class="cart-item-title">' + thumb + ' ' + escapeHtml(p.name) + '</div><div class="cart-item-price">' + formatPrice(p.price) + ' &#215; ' + q + ' = ' + formatPrice(p.price * q) + '</div></div><div class="cart-item-qty"><button onclick="removeFromCart(' + id + ')">&#8722;</button><span>' + q + '</span><button onclick="addToCart(' + id + ')">+</button></div></div>';
+  }).join('');
+}
+
+function saveCart() { localStorage.setItem('mgCart', JSON.stringify(cart)); }
+function loadCart() {
+  try { const d = JSON.parse(localStorage.getItem('mgCart')); if (d) cart = d; updateCart(); } catch(e) {}
+  try { const u = JSON.parse(localStorage.getItem('mgUser')); if (u) { currentUser = u; updateProfileBtn(); } } catch(e) {}
+}
+
+function openCart() { document.getElementById('cartOverlay').classList.add('open'); document.getElementById('cartPanel').classList.add('open'); showCartItems(); }
+function closeCart() { document.getElementById('cartOverlay').classList.remove('open'); document.getElementById('cartPanel').classList.remove('open'); document.getElementById('orderConfirmed').classList.remove('active'); }
+function showCheckoutForm() {
+  if (!Object.keys(cart).length) { showToast('Корзина пуста'); return; }
+  if (currentUser) { document.getElementById('coName').value = currentUser.name || ''; document.getElementById('coEmail').value = currentUser.email || ''; document.getElementById('coPhone').value = currentUser.phone || ''; document.getElementById('coAddress').value = currentUser.address || ''; }
+  document.getElementById('cartItems').classList.add('hidden'); document.getElementById('cartFooter').style.display = 'none'; document.getElementById('checkoutForm').classList.add('active');
+}
+function showCartItems() { document.getElementById('cartItems').classList.remove('hidden'); document.getElementById('cartFooter').style.display = 'block'; document.getElementById('checkoutForm').classList.remove('active'); document.getElementById('orderConfirmed').classList.remove('active'); }
+
+function submitOrder() {
+  const name = document.getElementById('coName').value.trim(); const email = document.getElementById('coEmail').value.trim(); const phone = document.getElementById('coPhone').value.trim();
+  if (!name || !email || !phone) { showToast('Заполните ФИО, Email и телефон'); return; }
+  const items = Object.keys(cart).map(id => { const p = store.products.find(x => x.id === +id); return p ? { pid: p.id, name:p.name, price:p.price, qty:cart[id], type:p.type || 'physical', key: p.key || '' } : null; }).filter(Boolean);
+  const total = items.reduce((s,i) => s + i.price * i.qty, 0);
+  const orderId = 'ORD-' + Date.now().toString(36).toUpperCase();
+  const order = { id:orderId, date:new Date().toISOString(), name, email, phone, address:document.getElementById('coAddress').value.trim(), comment:document.getElementById('coComment').value.trim(), items, total, user: currentUser?.email || email };
+
+  // Auto-save order in local history. Guest checkout does NOT create an account:
+  // registration requires Firebase Auth sign-up (see registerUser).
+  if (currentUser) {
+    currentUser.orders = currentUser.orders || [];
+    currentUser.orders.unshift(orderId);
+    localStorage.setItem('mgUser', JSON.stringify(currentUser));
+  }
+  document.getElementById('cdekPayLink').href = store.sdekUrl || 'https://my.cdek.ru/m/lkfl/friend/REF-0M92GUWU';
+  document.getElementById('orderId').textContent = 'Номер заказа: ' + orderId;
+  const keysBox = document.getElementById('orderKeys');
+  const digitalItems = items.filter(i => i.type === 'digital' && i.key);
+  if (digitalItems.length) {
+    const parts = digitalItems.map(i => {
+      return '<div class="key-block"><div class="key-title">' + escapeHtml(i.name) + '</div><div class="key-value">' + escapeHtml(i.key) + '</div><div class="key-note">Скопируйте ключ — он будет действителен после оплаты.</div></div>';
+    });
+    keysBox.innerHTML = '<div style="text-align:left;margin:0 0 8px"><p style="font-size:14px;font-weight:600;margin:0 0 6px">Цифровые товары</p>' + parts.join('') + '</div>';
+    keysBox.style.display = 'block';
+    document.getElementById('orderMsg').textContent = 'Оплатите товар по ссылке ниже — цифровые ключи уже в этом окне.';
+  } else {
+    keysBox.innerHTML = '';
+    keysBox.style.display = 'none';
+  }
+  document.getElementById('cartItems').innerHTML = ''; document.getElementById('cartFooter').style.display = 'none'; document.getElementById('checkoutForm').classList.remove('active'); document.getElementById('orderConfirmed').classList.add('active');
+  cart = {}; updateCart(); closeCart(); document.getElementById('orderConfirmed').classList.add('active');
+  showToast('Заказ оформлен!');
+}
+
+// --- Chat (Firebase realtime) ---
+let chatBusy = false;
+function toggleChat() {
+  const w = document.getElementById('chatWindow');
+  const willOpen = !w.classList.contains('open');
+  w.classList.toggle('open');
+  if (willOpen) {
+    loadChatHistory();
+    // listen for new messages
+    if (fbDB && !fbBroken && window.fbListenerSet !== true) {
+      window.fbListenerSet = true;
+      fbDB.ref('chat').orderByChild('ts').limitToLast(100).on('value', function(snap){
+        if (chatBusy) return;
+        const msgs = document.getElementById('chatMessages');
+        const all = snap.val();
+        if (!all) return;
+        const arr = Object.keys(all).map(k => all[k]).sort((a,b) => a.ts - b.ts);
+        msgs.innerHTML = arr.map(m => {
+          const cls = m.seller ? 'bot' : 'user';
+          const who = m.seller ? 'Продавец' : 'Вы';
+          return '<div class="chat-msg ' + cls + '">' + escapeHtml(m.text) + '<span class="time">' + who + ' · ' + new Date(m.ts).toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + '</span></div>';
+        }).join('');
+        msgs.scrollTop = msgs.scrollHeight;
+      }, function(err){
+        console.warn('Firebase chat listener denied:', err && err.code || err);
+        disableFirebaseChat();
+        renderLocalChat();
+      });
+    }
+  }
+}
+function renderLocalChat() {
+  const msgs = document.getElementById('chatMessages');
+  const history = JSON.parse(localStorage.getItem('mgChatHistory') || '[]');
+  msgs.innerHTML = history.length ? history.map(m => { const cls = m.seller ? 'bot' : 'user'; return '<div class="chat-msg ' + cls + '">' + escapeHtml(m.text) + '<span class="time">' + (m.seller ? 'Продавец' : 'Вы') + ' · ' + new Date(m.time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) + '</span></div>'; }).join('') : '<div class="chat-msg bot">Здравствуйте! Чем помочь?<span class="time">только что</span></div>';
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function loadChatHistory() {
+  const msgs = document.getElementById('chatMessages');
+  if (!fbDB || fbBroken) { renderLocalChat(); return; }
+  msgs.innerHTML = '<div class="chat-msg bot">Загрузка чата...</div>';
+  let settled = false;
+  const settle = function() { if (settled) return; settled = true; clearTimeout(timer); };
+  const timer = setTimeout(function(){
+    if (settled) return;
+    console.warn('Firebase chat read timed out — falling back to local chat');
+    disableFirebaseChat();
+    renderLocalChat();
+  }, 6000);
+  fbDB.ref('chat').orderByChild('ts').limitToLast(100).once('value', function(snap){
+    if (settled) return; settle();
+    const all = snap.val();
+    if (!all) { msgs.innerHTML = '<div class="chat-msg bot">Здравствуйте! Чем помочь?<span class="time">только что</span></div>'; return; }
+    const arr = Object.keys(all).map(k => all[k]).sort((a,b) => a.ts - b.ts);
+    msgs.innerHTML = arr.map(m => {
+      const cls = m.seller ? 'bot' : 'user';
+      const who = m.seller ? 'Продавец' : 'Вы';
+      return '<div class="chat-msg ' + cls + '">' + escapeHtml(m.text) + '<span class="time">' + who + ' · ' + new Date(m.ts).toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + '</span></div>';
+    }).join('');
+    msgs.scrollTop = msgs.scrollHeight;
+  }, function(err){
+    if (settled) return; settle();
+    console.warn('Firebase chat read denied:', err && err.code || err);
+    disableFirebaseChat();
+    renderLocalChat();
+  });
+}
+function sendChat() {
+  const input = document.getElementById('chatInput'); const text = input.value.trim();
+  if (!text) return; input.value = '';
+  if (fbDB && !fbBroken) {
+    fbDB.ref('chat').push({ text, ts: Date.now(), seller: false, from: 'customer' }).catch(function(err){
+      console.warn('Firebase chat push denied:', err && err.code || err);
+      disableFirebaseChat();
+      renderLocalChat();
+      const msgs = document.getElementById('chatMessages');
+      msgs.insertAdjacentHTML('beforeend', '<div class="chat-msg user">' + escapeHtml(text) + '<span class="time">Вы · ' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + '</span></div>');
+      const history = JSON.parse(localStorage.getItem('mgChatHistory') || '[]');
+      history.push({text, time: new Date().toISOString(), seller:false});
+      localStorage.setItem('mgChatHistory', JSON.stringify(history));
+      msgs.scrollTop = msgs.scrollHeight;
+    });
+    return;
+  }
+  // fallback localStorage
+  const msgs = document.getElementById('chatMessages');
+  msgs.insertAdjacentHTML('beforeend', '<div class="chat-msg user">' + escapeHtml(text) + '<span class="time">Вы · ' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + '</span></div>');
+  const history = JSON.parse(localStorage.getItem('mgChatHistory') || '[]');
+  history.push({text, time: new Date().toISOString(), seller:false});
+  localStorage.setItem('mgChatHistory', JSON.stringify(history));
+  setTimeout(() => { msgs.insertAdjacentHTML('beforeend', '<div class="chat-msg bot">Спасибо, сообщение передано продавцу!<span class="time">Продавец · ' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + '</span></div>'); msgs.scrollTop = msgs.scrollHeight; }, 600);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// --- Profile ---
+function openProfile() { document.getElementById('profileOverlay').classList.add('open'); document.getElementById('profilePanel').classList.add('open'); renderProfile(); }
+function closeProfile() { document.getElementById('profileOverlay').classList.remove('open'); document.getElementById('profilePanel').classList.remove('open'); }
+function renderProfile() {
+  const el = document.getElementById('profileContent');
+  if (currentUser) {
+    const orders = JSON.parse(localStorage.getItem('mgOrders') || '[]').filter(o => o.user === currentUser.email);
+    el.innerHTML = '<div class="welcome-text">&#10003; Вы авторизованы как <b>' + escapeHtml(currentUser.name) + '</b></div><h3>Мои данные</h3><input type="text" id="puName" placeholder="ФИО" value="' + escapeHtml(currentUser.name||'') + '"><input type="email" id="puEmail" placeholder="Email" value="' + escapeHtml(currentUser.email||'') + '"><input type="tel" id="puPhone" placeholder="Телефон" value="' + escapeHtml(currentUser.phone||'') + '"><input type="text" id="puAddress" placeholder="Адрес" value="' + escapeHtml(currentUser.address||'') + '"><button class="profile-btn" onclick="updateProfile()">Сохранить</button><h3>Мои заказы</h3><div class="orders-list">' + (orders.length ? orders.map(o => '<div class="order-item"><div class="order-num">' + o.id + '</div><div class="order-date">' + new Date(o.date).toLocaleDateString('ru-RU') + ' — ' + formatPrice(o.total) + '</div></div>').join('') : '<div style="color:#86868b;font-size:14px">Заказов пока нет</div>') + '</div><button class="profile-btn outline" style="margin-top:16px" onclick="logout()">Выйти</button>';
+  } else {
+    el.innerHTML = '<h2>Вход / Регистрация</h2><input type="text" id="regName" placeholder="Ваше имя"><input type="email" id="regEmail" placeholder="Email"><input type="tel" id="regPhone" placeholder="Телефон"><input type="password" id="regPass" placeholder="Пароль"><input type="text" id="regAddress" placeholder="Адрес (необязательно)"><button class="profile-btn" onclick="registerUser()">Зарегистрироваться</button><button class="profile-btn outline" onclick="loginUser()">Уже есть аккаунт? Войти</button>';
+  }
+}
+function registerUser() {
+  const name = document.getElementById('regName').value.trim(); const email = document.getElementById('regEmail').value.trim(); const phone = document.getElementById('regPhone').value.trim(); const pass = document.getElementById('regPass').value;
+  if (!name || !email || !phone || !pass) { showToast('Заполните все поля'); return; }
+  if (!fbAuth) { showToast('Сервис авторизации недоступен'); return; }
+  fbAuth.createUserWithEmailAndPassword(email, pass).then((cred) => {
+    const fbUser = cred.user;
+    const user = { uid: fbUser.uid, name, email: fbUser.email, phone, address: document.getElementById('regAddress').value.trim(), orders: [], regDate: new Date().toISOString() };
+    localStorage.setItem('mgUser', JSON.stringify(user));
+    syncOrders();
+    currentUser = user; updateProfileBtn(); renderProfile(); showToast('Регистрация успешна!');
+  }).catch((e) => {
+    if (e.code === 'auth/email-already-in-use') showToast('Email уже занят');
+    else if (e.code === 'auth/invalid-email') showToast('Некорректный email');
+    else if (e.code === 'auth/weak-password') showToast('Пароль слишком слабый (мин. 6 символов)');
+    else showToast('Ошибка регистрации: ' + (e.message || 'неизвестно'));
+  });
+}
+function loginUser() {
+  const email = document.getElementById('regEmail').value.trim(); const pass = document.getElementById('regPass').value;
+  if (!email || !pass) { showToast('Введите email и пароль'); return; }
+  if (!fbAuth) { showToast('Сервис авторизации недоступен'); return; }
+  fbAuth.signInWithEmailAndPassword(email, pass).then((cred) => {
+    const fbUser = cred.user;
+    const stored = JSON.parse(localStorage.getItem('mgUser') || 'null');
+    const user = (stored && stored.email === fbUser.email) ? stored : { uid: fbUser.uid, name: fbUser.email.split('@')[0], email: fbUser.email, phone: '', address: '', orders: [], regDate: new Date().toISOString() };
+    user.uid = fbUser.uid;
+    localStorage.setItem('mgUser', JSON.stringify(user));
+    currentUser = user; updateProfileBtn(); renderProfile(); showToast('&#10003; Вход выполнен');
+  }).catch((e) => {
+    if (e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') showToast('Неверный email или пароль');
+    else if (e.code === 'auth/too-many-requests') showToast('Слишком много попыток. Попробуйте позже.');
+    else showToast('Ошибка входа: ' + (e.message || 'неизвестно'));
+  });
+}
+function updateProfile() {
+  const name = document.getElementById('puName').value.trim(); const email = document.getElementById('puEmail').value.trim(); const phone = document.getElementById('puPhone').value.trim(); const address = document.getElementById('puAddress').value.trim();
+  if (!name || !email || !phone) { showToast('Заполните поля'); return; }
+  currentUser = { ...currentUser, name, email, phone, address };
+  localStorage.setItem('mgUser', JSON.stringify(currentUser));
+  updateProfileBtn(); renderProfile(); showToast('Сохранено');
+}
+function logout() {
+  currentUser = null;
+  localStorage.removeItem('mgUser');
+  if (fbAuth) { fbAuth.signOut().catch(function(){}); }
+  updateProfileBtn(); renderProfile(); showToast('Вы вышли');
+}
+function updateProfileBtn() { document.getElementById('profileBtn').innerHTML = currentUser ? '&#128100; ' + escapeHtml(currentUser.name) : '&#128100; Войти'; }
+
+function showToast(msg) { const t=document.getElementById('toast'); t.innerHTML=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+
+loadStore();
+loadCart();
+
+// Restore Firebase Auth session on load
+if (fbAuth) {
+  fbAuth.onAuthStateChanged(function(fbUser) {
+    if (fbUser) {
+      const stored = JSON.parse(localStorage.getItem('mgUser') || 'null');
+      const match = stored && (stored.email === fbUser.email || stored.uid === fbUser.uid);
+      const user = match ? stored : { uid: fbUser.uid, name: fbUser.displayName || fbUser.email.split('@')[0], email: fbUser.email, phone: '', address: '', orders: [], regDate: new Date().toISOString() };
+      user.uid = fbUser.uid;
+      localStorage.setItem('mgUser', JSON.stringify(user));
+      currentUser = user;
+    } else {
+      currentUser = null;
+      localStorage.removeItem('mgUser');
+    }
+    updateProfileBtn();
+    renderProfile();
+  });
+}
+</script>
+</body>
+</html>
